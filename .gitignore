@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GenoPilot AI configuration
+.env
+.env.*
+!.env.example
+.venv/
+
+# Genomic data
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.sam
+*.bam
+*.cram
+*.vcf
+*.vcf.gz
+*.bcf
+
+# Private data and generated outputs
+private_data/
+results/
+logs/
