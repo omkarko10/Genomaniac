@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# GenoPilot AI configuration
+# Genomaniac configuration
 .env
 .env.*
 !.env.example

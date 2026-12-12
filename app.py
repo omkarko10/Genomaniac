@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-PROJECT_NAME = "GenoPilot AI"
+PROJECT_NAME = "Genomaniac"
 VERSION = "0.0.1"
 
 

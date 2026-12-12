@@ -1,8 +1,8 @@
-# GenoPilot AI
+# Genomaniac
 
 ## Generative AI and Agentic AI for Bioinformatics
 
-GenoPilot AI is an ongoing  project exploring
+Genomaniac is an ongoing  project exploring
 the integration of Generative AI with traditional
 bioinformatics workflows.
 
@@ -55,15 +55,15 @@ Planned integrations:
 Clone the repository:
 
 ```bash
-git clone https://github.com/omkarko10/GenoPilot-AI.git
-cd GenoPilot-AI
+git clone https://github.com/omkarko10/Genomaniac.git
+cd Genomaniac
 ```
 
 Create and activate a virtual environment:
 
 ```bash
-python3 -m venv ~/.venvs/genopilot
-source ~/.venvs/genopilot/bin/activate
+python3 -m venv ~/.venvs/genomaniac
+source ~/.venvs/genomaniac/bin/activate
 ```
 
 Run the application:
