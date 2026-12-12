@@ -2,7 +2,7 @@
 
 ## Generative AI and Agentic AI for Bioinformatics
 
-GenoPilot AI is an ongoing portfolio project exploring
+GenoPilot AI is an ongoing  project exploring
 the integration of Generative AI with traditional
 bioinformatics workflows.
 
@@ -83,7 +83,7 @@ python app.py
 ## Disclaimer
 
 This project is intended for educational and research
-purposes. It is not a clinically validated diagnostic tool.
+purposes. 
 
 ## Author
 
