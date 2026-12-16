@@ -59,6 +59,11 @@ python -m unittest discover -s tests -v
 
 The unit tests use mocked API responses, so they do not require live API access or consume Gemini tokens.
 
+### Test results
+
+![Unit test results](screenshots/unit_tests.png)
+
+
 ## Project structure
 
 ```text
