@@ -127,11 +127,13 @@ python -m unittest discover -s tests -v
 
 ## Roadmap
 
-- [x] FastQC interpretation
-- [ ] Multi-sample quality assessment
-- [ ] Automated quality correction workflows
-- [ ] Alignment and variant calling report analysis
-- [ ] Agentic workflow automation
+- [x] AI-assisted FastQC interpretation
+- [ ] Automated NGS pipelines
+- [ ] Variant analysis and annotation
+- [ ] RAG-based knowledge integration
+- [ ] Agentic AI workflow automation
+- [ ] Interactive web dashboard
+
 
 ## License
 
