@@ -1,55 +1,114 @@
 # Genomaniac
 
-A Python-based project exploring the use of generative AI in bioinformatics workflows.
+Genomaniac is a Python-based bioinformatics assistant that
+combines conventional sequencing quality assessment with
+generative AI.
 
-I started this project to learn how LLMs can be integrated with existing bioinformatics tools, particularly for sequencing quality assessment and pipeline troubleshooting.
+I started this project to explore how AI can help researchers
+interpret bioinformatics tool outputs and troubleshoot
+sequencing workflows.
 
-The project is currently under development.
+## Features
 
-## Current features
+- Parse FastQC ZIP reports.
+- Extract sequencing statistics and module results.
+- Analyse base quality, adapter content and duplication levels.
+- Generate rule-based quality assessments.
+- Interpret QC findings using Google Gemini.
+- Run quality assessment without an internet connection.
+- Export results in JSON and Markdown formats.
+- Handle missing files and API failures.
+- Test core functionality using automated unit tests.
 
-- Command-line interface for asking bioinformatics questions.
-- Gemini REST API integration.
-- Automatic loading of API credentials from a local `.env` file.
-- Token usage tracking.
-- Retry handling for temporary API failures using exponential backoff and jitter.
-- Unit tests for API responses, input validation and retry behaviour.
+## Workflow
 
-## Setup
+FASTQ -> FastQC -> Report Parser -> Metric Extraction
+      -> Quality Assessment -> Optional AI Interpretation
+      -> JSON / Markdown Reports
 
-Clone the repository:
+## Requirements
+
+- Linux or WSL
+- Python 3.14.4 (tested version)
+- FastQC for generating sequencing quality reports
+- Gemini API key for optional AI interpretation
+
+The core application uses Python's standard library.
+
+## Installation
 
 ```bash
 git clone https://github.com/omkarko10/Genomaniac.git
 cd Genomaniac
-```
 
-Create a virtual environment:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+For AI interpretation, create a local `.env` file:
 
-```bash
-python -m pip install -r requirements.txt
+```env
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-3.5-flash-lite
+GEMINI_API_KEY=your_api_key
 ```
 
-Create a local configuration file:
+The `.env` file is excluded from version control.
+
+## Usage
+
+View available commands:
 
 ```bash
-cp .env.example .env
+python app.py --help
 ```
 
-Add your Gemini API key to `.env` and check that the configured model is available to your account.
-
-Run the application:
+Run offline quality assessment:
 
 ```bash
-python app.py
+python app.py --fastqc sample_data/fastqc/demo_reads_fastqc.zip
 ```
+
+Enable AI interpretation:
+
+```bash
+python app.py \
+  --fastqc sample_data/fastqc/demo_reads_fastqc.zip \
+  --ai
+```
+
+Export reports:
+
+```bash
+python app.py \
+  --fastqc sample_data/fastqc/demo_reads_fastqc.zip \
+  --ai \
+  --output results/qc/
+```
+
+## Dataset Validation
+
+The application was tested using a synthetic FASTQ dataset
+and a publicly available Drosophila melanogaster RNA-seq
+dataset (GSM461178).
+
+| Metric | Synthetic | Drosophila |
+|---|---:|---:|
+| Total reads | 1,000 | 100,000 |
+| Read length | 100 bp | 37 bp |
+| Mean positional quality | 38.8 | 37.75 |
+| GC content | 50% | 53% |
+| Maximum adapter content | 30% | 0.055% |
+| FastQC PASS | 7 | 9 |
+| FastQC WARN | 1 | 2 |
+| FastQC FAIL | 2 | 0 |
+
+For the public dataset, all 11 FastQC module statuses agreed
+with the original report. Eight quantitative and positional
+metrics were also independently verified.
+
+Public dataset:
+https://zenodo.org/records/61771
 
 ## Testing
 
@@ -57,60 +116,22 @@ python app.py
 python -m unittest discover -s tests -v
 ```
 
-The unit tests use mocked API responses, so they do not require live API access or consume Gemini tokens.
-
-### Test results
-
-![Unit test results](screenshots/unit_tests.png)
-
-
-## Project structure
-
-```text
-Genomaniac/
-├── app.py
-├── modules/
-│   ├── __init__.py
-│   └── llm_client.py
-├── tests/
-│   └── test_llm_client.py
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## Development roadmap
-
-- [x] Project and environment setup
-- [x] Gemini API integration
-- [x] Reusable LLM client
-- [x] Command-line interface
-- [x] Initial unit tests
-- [ ] FastQC report parser
-- [ ] AI-assisted FastQC interpretation
-- [ ] Pipeline log analysis
-- [ ] NGS workflow automation
-- [ ] Agentic AI integration
-- [ ] Dashboard
-- [ ] Nextflow and Docker integration
-
 ## Limitations
 
-The current version provides AI-generated answers to text prompts. It does not yet process sequencing files or FastQC reports.
+- AI interpretations require human verification.
+- Biological sample context is not currently supplied to the
+  AI model.
+- FastQC warnings do not necessarily indicate sample failure.
+- Validation across additional sequencing platforms and
+  datasets is needed.
 
-Model availability depends on the API provider, and AI-generated biological explanations require verification.
+## Roadmap
 
-This is a learning and research project, not a clinical diagnostic tool.
-
-## Development environment
-
-Python 3.14.4, Ubuntu (WSL), Git and Gemini REST API.
-
-## Author
-
-Omkar Revankar
-
-MSc Biotechnology and Bioinformatics, IBAB
+- [x] FastQC interpretation
+- [ ] Multi-sample quality assessment
+- [ ] Automated quality correction workflows
+- [ ] Alignment and variant calling report analysis
+- [ ] Agentic workflow automation
 
 ## License
 
