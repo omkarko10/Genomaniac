@@ -622,7 +622,7 @@ def build_export_data(results, ai_result, source_name):
 
     return {
         "application": "Genomaniac",
-        "version": "0.1.1-dev",
+        "version": "0.1.1",
         "analysed_at": st.session_state.analysis_time,
         "source": source_name,
         "basic_statistics": results["report"][
@@ -926,7 +926,7 @@ def display_export(results, ai_result, source_name):
 # Sidebar
 
 st.sidebar.title("🧬 Genomaniac")
-st.sidebar.caption("v0.1.1-dev")
+st.sidebar.caption("v0.1.1")
 
 st.sidebar.markdown("### Data Source")
 

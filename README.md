@@ -8,6 +8,21 @@ I started this project to explore how AI can help researchers
 interpret bioinformatics tool outputs and troubleshoot
 sequencing workflows.
 
+## Live Demo
+
+Try Genomaniac directly in your browser.
+
+https://genomaniac.streamlit.app
+
+Upload a FastQC ZIP report or explore the built-in
+demo dataset without installing any software.
+
+The public demo includes a pre-generated Gemini
+interpretation. Live AI generation is available locally.
+
+For research and educational use only.
+Do not upload confidential or patient-identifiable data.
+
 ## Features
 
 - Parse FastQC ZIP reports.
