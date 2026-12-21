@@ -244,3 +244,7 @@ __marimo__/
 private_data/
 results/
 logs/
+
+# Temporary editor backups
+*.bak
+*.save
