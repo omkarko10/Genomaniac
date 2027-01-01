@@ -6,8 +6,21 @@ from modules.llm_client import generate_response
 
 
 def interpret_fastqc(zip_path):
-    """Generate an AI-assisted interpretation of FastQC results."""
+    """Use the local CLI configuration."""
+    return _interpret_fastqc(zip_path, generate_response)
 
+
+def interpret_fastqc_with_key(zip_path, *, api_key, model):
+    """Use only the visitor's key for this report."""
+    from functools import partial
+    from modules.llm_client import generate_response_with_key
+
+    generate = partial(generate_response_with_key, api_key=api_key, model=model)
+    return _interpret_fastqc(zip_path, generate)
+
+
+def _interpret_fastqc(zip_path, generate):
+    """Build the prompt and format the result for either caller."""
     zip_path = Path(zip_path)
 
     # Validate the input file
@@ -20,7 +33,7 @@ def interpret_fastqc(zip_path):
     prompt = build_qc_prompt(zip_path)
 
     # Send the prompt to Gemini
-    result = generate_response(prompt)
+    result = generate(prompt)
 
     # Return the interpretation and metadata
     return {
