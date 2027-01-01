@@ -17,10 +17,21 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 
 def generate_response(prompt, max_retries=3):
-    """Generate a response using the Gemini REST API."""
+    """Use the local environment for CLI requests."""
+    return generate_response_with_key(
+        prompt,
+        api_key=os.getenv("GEMINI_API_KEY", ""),
+        model=os.getenv("LLM_MODEL", ""),
+        max_retries=max_retries,
+    )
 
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("LLM_MODEL", "").strip()
+
+def generate_response_with_key(prompt, *, api_key, model, max_retries=3):
+    """Use only the supplied credentials for this request."""
+    api_key = api_key.strip() if isinstance(api_key, str) else ""
+    model = model.strip() if isinstance(model, str) else ""
+    if api_key and not all(33 <= ord(c) <= 126 for c in api_key):
+        raise ValueError("Invalid Gemini API key format.")
 
     # Validate configuration
     if not api_key:
@@ -52,12 +63,11 @@ def generate_response(prompt, max_retries=3):
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key
-        },
+        headers={"Content-Type": "application/json"},
         method="POST"
     )
+
+    request.add_unredirected_header("x-goog-api-key", api_key)
 
     # Execute request with bounded retries
     for attempt in range(max_retries + 1):

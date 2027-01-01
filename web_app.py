@@ -437,133 +437,161 @@ def display_findings(assessment):
 # AI interpretation tab
 
 def display_ai_report(source, uploaded_file):
-    """Display saved demo AI reports or generate local reports."""
+    """Display a saved demo or generate a visitor-funded AI report."""
 
-    import os
+    from functools import partial
+    from modules.qc_interpreter import interpret_fastqc_with_key
 
     st.subheader("AI-Assisted Interpretation")
     st.caption("Powered by Google Gemini")
 
-    live_enabled = (
-        os.getenv("GENOMANIAC_LIVE_AI", "0") == "1"
-    )
-
     if st.session_state.ai_result is None:
-
-        if not live_enabled:
-
-            if source == "Try demo dataset":
-
-                st.info(
-                    "Explore a pre-generated Gemini report. "
-                    "No live API request is required."
-                )
-
-                if st.button(
-                    "View AI Interpretation",
-                    type="primary",
-                    key="view_demo_ai"
-                ):
-
-                    try:
-                        saved_path = DEMO_REPORT.with_name(
-                            "demo_ai_report.json"
-                        )
-
-                        result = json.loads(
-                            saved_path.read_text(
-                                encoding="utf-8"
-                            )
-                        )
-
-                        actual_hash = hashlib.sha256(
-                            DEMO_REPORT.read_bytes()
-                        ).hexdigest()
-
-                        if result["dataset_sha256"] != actual_hash:
-                            raise ValueError(
-                                "Demo report does not match dataset."
-                            )
-
-                        result["interpretation"] = (
-                            "**Pre-generated AI example**"
-                            + "\n\n"
-                            + "This report describes synthetic data. "
-                            + "Possible biological causes are hypothetical. "
-                            + "Adapter positions indicate the measured "
-                            + "maximum, not necessarily the onset."
-                            + "\n\n"
-                            + result["interpretation"]
-                        )
-
-                        result["generation_mode"] = "pre_generated"
-
-                        st.session_state.ai_result = result
-
-                    except Exception:
-                        st.error(
-                            "The saved demo interpretation "
-                            "is unavailable."
-                        )
-
-            else:
-
-                st.info(
-                    "Live AI generation is disabled in "
-                    "the public demo. You can still access "
-                    "quality assessment, findings and "
-                    "downloadable reports."
-                )
-
-        else:
+        if source == "Try demo dataset":
 
             st.info(
-                "Live AI mode is enabled. Extracted FastQC "
-                "statistics and findings are sent to Gemini."
+                "Explore a pre-generated Gemini report. "
+                "No live API request is required."
             )
 
-            consent = True
-
-            if source == "Upload FastQC report":
-
-                consent = st.checkbox(
-                    "I confirm that this report is suitable "
-                    "for sharing with an external AI service.",
-                    key="live_ai_consent"
-                )
-
             if st.button(
-                "Generate AI Interpretation",
+                "View AI Interpretation",
                 type="primary",
-                disabled=not consent,
-                key="generate_live_ai"
+                key="view_demo_ai"
             ):
 
                 try:
+                    saved_path = DEMO_REPORT.with_name(
+                        "demo_ai_report.json"
+                    )
 
-                    with st.spinner(
-                        "Generating AI interpretation..."
-                    ):
+                    result = json.loads(
+                        saved_path.read_text(
+                            encoding="utf-8"
+                        )
+                    )
 
-                        result = process_dataset(
-                            source,
-                            uploaded_file,
-                            interpret_fastqc
+                    actual_hash = hashlib.sha256(
+                        DEMO_REPORT.read_bytes()
+                    ).hexdigest()
+
+                    if result["dataset_sha256"] != actual_hash:
+                        raise ValueError(
+                            "Demo report does not match dataset."
                         )
 
-                        result["generation_mode"] = "live"
+                    result["interpretation"] = (
+                        "**Pre-generated AI example**"
+                        + "\n\n"
+                        + "This report describes synthetic data. "
+                        + "Possible biological causes are hypothetical. "
+                        + "Adapter positions indicate the measured "
+                        + "maximum, not necessarily the onset."
+                        + "\n\n"
+                        + result["interpretation"]
+                    )
 
-                        st.session_state.ai_result = result
+                    result["generation_mode"] = "pre_generated"
+
+                    st.session_state.ai_result = result
 
                 except Exception:
-
                     st.error(
-                        "AI interpretation is currently unavailable."
+                        "The saved demo interpretation "
+                        "is unavailable."
                     )
 
-                    st.info(
-                        "Offline quality assessment remains available."
+
+        elif source == "Upload FastQC report":
+
+            st.markdown("### Generate your AI report")
+
+            st.write(
+                "Use your own Gemini API key to generate an "
+                "interpretation of your FastQC results."
+            )
+
+            st.markdown(
+                "[Get a Gemini API key from Google AI Studio]"
+                "(https://aistudio.google.com/apikey)"
+            )
+
+            st.info(
+                "Your key is submitted to the Genomaniac server "
+                "and used to contact Google Gemini. "
+                "The application does not intentionally save it "
+                "to disk or include it in exported reports. "
+                "Your Google project quota and billing terms apply."
+            )
+
+            with st.form(
+                "visitor_ai_form",
+                clear_on_submit=True
+            ):
+
+                api_key = st.text_input(
+                    "Gemini API key",
+                    type="password",
+                    placeholder="Paste your Gemini API key",
+                    max_chars=512
+                )
+
+                consent = st.checkbox(
+                    "I agree to send extracted FastQC statistics "
+                    "and findings to Google Gemini. I confirm "
+                    "that this data is suitable for external sharing."
+                )
+
+                submitted = st.form_submit_button(
+                    "Generate AI Interpretation",
+                    type="primary"
+                )
+
+            if submitted:
+
+                if not api_key.strip():
+                    st.warning("Please enter your Gemini API key.")
+
+                elif not consent:
+                    st.warning(
+                        "Please confirm data sharing before continuing."
                     )
+
+                else:
+
+                    try:
+
+                        with st.spinner(
+                            "Generating your AI interpretation..."
+                        ):
+
+                            processor = partial(
+                                interpret_fastqc_with_key,
+                                api_key=api_key.strip(),
+                                model="gemini-3.5-flash-lite"
+                            )
+
+                            result = process_dataset(
+                                source,
+                                uploaded_file,
+                                processor
+                            )
+
+                            result["generation_mode"] = "live"
+
+                            st.session_state.ai_result = result
+
+                    except Exception:
+
+                        st.error(
+                            "Could not generate the AI report. "
+                            "Check your API key, model access and "
+                            "available quota, then try again."
+                        )
+
+                        st.info(
+                            "Your offline quality assessment "
+                            "and downloads remain available."
+                        )
 
     result = st.session_state.ai_result
 
@@ -588,10 +616,7 @@ def display_ai_report(source, uploaded_file):
             f"Model: {result.get('model', 'Unknown')}"
         )
 
-        st.markdown(
-            result["interpretation"],
-            unsafe_allow_html=False
-        )
+        st.text(result["interpretation"])
 
         st.divider()
 
