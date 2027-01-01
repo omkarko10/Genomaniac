@@ -17,8 +17,11 @@ https://genomaniac.streamlit.app
 Upload a FastQC ZIP report or explore the built-in
 demo dataset without installing any software.
 
-The public demo includes a pre-generated Gemini
-interpretation. Live AI generation is available locally.
+The demo dataset includes a pre-generated Gemini interpretation.
+
+You can also upload your own FastQC ZIP report and generate an AI interpretation using your Gemini API key. Quality assessment and report downloads work without a key.
+
+API keys are submitted to the application server for processing. Gemini usage is subject to your Google project's quota and billing settings.
 
 For research and educational use only.
 Do not upload confidential or patient-identifiable data.

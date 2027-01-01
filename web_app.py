@@ -951,7 +951,7 @@ def display_export(results, ai_result, source_name):
 # Sidebar
 
 st.sidebar.title("🧬 Genomaniac")
-st.sidebar.caption("v0.1.1")
+st.sidebar.caption("v0.1.2")
 
 st.sidebar.markdown("### Data Source")
 
